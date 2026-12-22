@@ -23,7 +23,7 @@ def test_whitespace_api_key_is_normalized_to_none() -> None:
 
 
 def test_secret_api_key_is_masked_in_repr() -> None:
-    fake_value = "AIzaSyDummyKeyValueForUnitTestOnly12345"
+    fake_value = "test-gemini-placeholder-key"
     settings = Settings(_env_file=None, gemini_api_key=fake_value)
     assert settings.has_gemini_api_key is True
     assert fake_value not in repr(settings)
@@ -43,8 +43,9 @@ def test_invalid_port_raises_validation_error() -> None:
 
 
 def test_secret_redaction_masks_tokens() -> None:
-    sample = "Failed request with key AIzaSyDummyKeyValueForUnitTestOnly12345 and Bearer abc.def.ghi"
+    synthetic_key = "AIza" + ("0" * 35)
+    sample = f"Failed request with key {synthetic_key} and Bearer abc.def.ghi"
     redacted = redact_secrets(sample)
-    assert "AIzaSyDummyKeyValueForUnitTestOnly12345" not in redacted
+    assert synthetic_key not in redacted
     assert "Bearer abc.def.ghi" not in redacted
     assert "[REDACTED]" in redacted

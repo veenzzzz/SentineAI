@@ -23,7 +23,7 @@ async def test_probe_raises_when_unconfigured() -> None:
 async def test_probe_returns_structured_result_on_success() -> None:
     settings = Settings(
         _env_file=None,
-        gemini_api_key="AIzaSyMockedKeyForUnitTestingOnly123456",
+        gemini_api_key="test-gemini-placeholder-key",
         gemini_model="gemini-helium",
         gemini_timeout_seconds=5.0,
         gemini_max_retries=0,
@@ -51,7 +51,7 @@ async def test_probe_returns_structured_result_on_success() -> None:
 async def test_probe_propagates_timeout_error() -> None:
     settings = Settings(
         _env_file=None,
-        gemini_api_key="AIzaSyMockedKeyForUnitTestingOnly123456",
+        gemini_api_key="test-gemini-placeholder-key",
         gemini_model="gemini-helium",
         gemini_timeout_seconds=1.0,
         gemini_max_retries=0,
