@@ -1,0 +1,6 @@
+{
+  "name": "SentinelAI — Phase 1 Workbench",
+  "description": "Autonomous AI Incident Investigator: Phase 1 Python/FastAPI scaffold, Gemini API integration, Docker configuration, live API diagnostics, and Windows setup workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

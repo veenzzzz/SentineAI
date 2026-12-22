@@ -1,0 +1,215 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinel-ai-backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      HOST: 0.0.0.0
+      PORT: 8000
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-helium}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-20}
+    ports:
+      - "${PORT:-8000}:8000"
+    networks:
+      - sentinel-internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile.service
+      args:
+        SERVICE_MODULE: microservices.auth_service.main:app
+        SERVICE_PORT: 8001
+    container_name: sentinel-auth-service
+    ports:
+      - "8001:8001"
+    networks:
+      - sentinel-internal
+    security_opt:
+      - no-new-privileges:true
+
+  product-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile.service
+      args:
+        SERVICE_MODULE: microservices.product_service.main:app
+        SERVICE_PORT: 8002
+    container_name: sentinel-product-service
+    ports:
+      - "8002:8002"
+    networks:
+      - sentinel-internal
+    security_opt:
+      - no-new-privileges:true
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile.service
+      args:
+        SERVICE_MODULE: microservices.payment_service.main:app
+        SERVICE_PORT: 8004
+    container_name: sentinel-payment-service
+    ports:
+      - "8004:8004"
+    networks:
+      - sentinel-internal
+    security_opt:
+      - no-new-privileges:true
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile.service
+      args:
+        SERVICE_MODULE: microservices.notification_service.main:app
+        SERVICE_PORT: 8005
+    container_name: sentinel-notification-service
+    ports:
+      - "8005:8005"
+    networks:
+      - sentinel-internal
+    security_opt:
+      - no-new-privileges:true
+
+  order-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile.service
+      args:
+        SERVICE_MODULE: microservices.order_service.main:app
+        SERVICE_PORT: 8003
+    container_name: sentinel-order-service
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8001
+      PRODUCT_SERVICE_URL: http://product-service:8002
+      PAYMENT_SERVICE_URL: http://payment-service:8004
+      NOTIFICATION_SERVICE_URL: http://notification-service:8005
+    depends_on:
+      - auth-service
+      - product-service
+      - payment-service
+      - notification-service
+    ports:
+      - "8003:8003"
+    networks:
+      - sentinel-internal
+    security_opt:
+      - no-new-privileges:true
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.119.0
+    container_name: sentinel-otel-collector
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./docker/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8889:8889"
+    networks:
+      - sentinel-internal
+    depends_on:
+      - tempo
+      - loki
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: sentinel-prometheus
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - sentinel-internal
+
+  loki:
+    image: grafana/loki:3.4.2
+    container_name: sentinel-loki
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./docker/loki-config.yaml:/etc/loki/local-config.yaml:ro
+    ports:
+      - "3100:3100"
+    networks:
+      - sentinel-internal
+
+  tempo:
+    image: grafana/tempo:2.7.1
+    container_name: sentinel-tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./docker/tempo-config.yaml:/etc/tempo.yaml:ro
+    ports:
+      - "3200:3200"
+    networks:
+      - sentinel-internal
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: sentinel-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me-locally}
+    volumes:
+      - ./docker/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "3001:3000"
+    networks:
+      - sentinel-internal
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinel-postgres
+    profiles: ["advanced"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
+    ports:
+      - "5432:5432"
+    networks:
+      - sentinel-internal
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: sentinel-qdrant
+    profiles: ["advanced"]
+    ports:
+      - "6333:6333"
+    networks:
+      - sentinel-internal
+
+networks:
+  sentinel-internal:
+    name: sentinel-internal
+    driver: bridge
