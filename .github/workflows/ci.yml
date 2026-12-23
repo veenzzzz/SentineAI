@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  python-backend:
+    name: Python Backend (ruff + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sentinel-ai
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --python 3.12 --group dev
+
+      - name: Lint Python source and tests
+        run: uv run ruff check backend tests alerting onboarding
+
+      - name: Run pytest suite
+        env:
+          APP_ENV: test
+          SENTINEL_ENABLE_LIVE_SMTP: "false"
+          SENTINEL_ENABLE_LIVE_WEBHOOKS: "false"
+        run: uv run pytest -v
+
+  web-workbench:
+    name: Web Workbench (typecheck + build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check TypeScript
+        run: npm run typecheck
+
+      - name: Build frontend and Node server bundle
+        run: npm run build
+
+      - name: Verify compiled production server syntax
+        run: node --check dist-server/server.mjs

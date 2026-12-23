@@ -6,7 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from backend.api.routes.applications import registry_service
 from backend.middleware.auth import credential_service
-from backend.middleware.tenant import resolve_tenant_context, verify_org_path_access
+from backend.middleware.tenant import (
+    resolve_tenant_context,
+    user_auth_service,
+    verify_org_path_access,
+)
+from backend.services.user_auth import UserRole
 from onboarding.models import (
     ApplicationRecord,
     OnboardingAuditLog,
@@ -32,9 +37,12 @@ async def create_organization(
     tenant: TenantContext = Depends(resolve_tenant_context),
 ) -> OrganizationRecord:
     try:
-        return registry_service.create_organization(payload, actor=tenant.actor)
+        created = registry_service.create_organization(payload, actor=tenant.actor)
     except DuplicateOrganizationError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    if tenant.authenticated and tenant.user_id:
+        user_auth_service.grant_membership(created.org_id, tenant.user_id, UserRole.ADMIN)
+    return created
 
 
 @router.get(
@@ -74,7 +82,7 @@ async def update_organization(
     payload: OrganizationUpdateRequest,
     tenant: TenantContext = Depends(resolve_tenant_context),
 ) -> OrganizationSummary:
-    verified_org = verify_org_path_access(org_id, tenant)
+    verified_org = verify_org_path_access(org_id, tenant, min_role=UserRole.ADMIN)
     try:
         updated = registry_service.update_organization(verified_org, payload, actor=tenant.actor)
     except DuplicateOrganizationError as exc:
@@ -93,7 +101,7 @@ async def delete_organization(
     org_id: str,
     tenant: TenantContext = Depends(resolve_tenant_context),
 ) -> None:
-    verified_org = verify_org_path_access(org_id, tenant)
+    verified_org = verify_org_path_access(org_id, tenant, min_role=UserRole.ADMIN)
     deleted = registry_service.delete_organization(verified_org, actor=tenant.actor)
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization not found.")

@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     gemini_timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
     gemini_max_retries: int = Field(default=2, ge=0, le=5)
 
+    auth_token_secret: SecretStr | None = Field(default=None)
+    sentinel_require_auth: bool | None = Field(default=None)
+    auth_token_ttl_seconds: int = Field(default=28800, ge=300, le=604800)
+
     @field_validator("gemini_api_key", mode="before")
     @classmethod
     def normalize_empty_api_key(cls, value: str | None) -> str | None:

@@ -58,6 +58,9 @@ class TenantContext(BaseModel):
     organization_id: str | None = None
     actor: str = "workspace"
     source: str = "none"
+    user_id: str | None = None
+    role: str | None = None
+    authenticated: bool = False
 
 
 class AlertThresholds(BaseModel):

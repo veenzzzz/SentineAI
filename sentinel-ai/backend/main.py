@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from backend.api.routes.advanced import router as advanced_router
 from backend.api.routes.alerting import router as alerting_router
 from backend.api.routes.applications import router as applications_router
+from backend.api.routes.auth import router as auth_router
 from backend.api.routes.credentials import router as credentials_router
 from backend.api.routes.health import router as health_router
 from backend.api.routes.ingestion import router as ingestion_router
@@ -120,6 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health_router, prefix=resolved_settings.api_v1_prefix)
     app.include_router(advanced_router, prefix=resolved_settings.api_v1_prefix)
+    app.include_router(auth_router, prefix=resolved_settings.api_v1_prefix)
     app.include_router(applications_router, prefix=resolved_settings.api_v1_prefix)
     app.include_router(organizations_router, prefix=resolved_settings.api_v1_prefix)
     app.include_router(credentials_router, prefix=resolved_settings.api_v1_prefix)
