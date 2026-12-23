@@ -4,15 +4,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
+from backend.api.routes.applications import registry_service
 from backend.middleware.tenant import (
     _extract_bearer_token,
     require_authenticated_user,
     user_auth_service,
     validate_tenant_id,
 )
-from onboarding.models import OrganizationCreateRequest
-from onboarding.service import DuplicateOrganizationError
-from backend.api.routes.applications import registry_service
 from backend.services.user_auth import (
     AuthSessionResponse,
     DuplicateEmailError,
@@ -23,6 +21,8 @@ from backend.services.user_auth import (
     UserPublic,
     UserRole,
 )
+from onboarding.models import OrganizationCreateRequest
+from onboarding.service import DuplicateOrganizationError
 
 router = APIRouter(prefix="/auth", tags=["Authentication & RBAC"])
 

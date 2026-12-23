@@ -14,7 +14,6 @@ from alerting.models import (
     DeliveryStatus,
     NotificationChannelCreateRequest,
     NotificationDispatchRequest,
-    NotificationEventRecord,
 )
 from alerting.providers import (
     SlackProvider,

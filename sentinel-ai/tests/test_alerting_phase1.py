@@ -15,7 +15,7 @@ from alerting.models import (
     NotificationDispatchRequest,
     NotificationEventRecord,
 )
-from alerting.providers import EmailProvider, ProviderDeliveryResult, build_email_content
+from alerting.providers import ProviderDeliveryResult, build_email_content
 from alerting.service import NotificationService
 from backend.main import app
 
