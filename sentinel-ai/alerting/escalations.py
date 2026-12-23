@@ -8,8 +8,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 from alerting.models import (
-    AlertActionRequest,
     AlertAcknowledgementRecord,
+    AlertActionRequest,
     AlertWorkflowStatus,
     EscalationHistoryRecord,
     EscalationPolicyCreateRequest,

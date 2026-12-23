@@ -21,7 +21,6 @@ import re
 import smtplib
 import socket
 import time
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from email.mime.multipart import MIMEMultipart

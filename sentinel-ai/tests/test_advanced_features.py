@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from deployments.tracker import DeploymentEvent, correlate_deployments_with_incidents
-from knowledge_base.store import InMemoryKnowledgeStore, IncidentKnowledgeRecord
+from knowledge_base.store import IncidentKnowledgeRecord, InMemoryKnowledgeStore
 from ml_engine.advanced_detection import (
     compute_adaptive_threshold,
     correlate_anomalies,

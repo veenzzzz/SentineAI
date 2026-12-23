@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from alerting.escalations import EscalationService, PreferencesService
 from alerting.models import (
     AlertEventType,
     AlertSeverity,
@@ -49,7 +50,6 @@ from alerting.rules import (
     MaintenanceWindowService,
     NotificationRuleService,
 )
-from alerting.escalations import EscalationService, PreferencesService
 
 MIGRATION_005_PATH = Path(__file__).parent / "migrations" / "005_alerting_schema.sql"
 
@@ -442,7 +442,6 @@ class NotificationService:
 
         deliveries: list[NotificationDeliveryRecord] = []
         ok_count = 0
-        fail_count = 0
 
         for ch in target_channels:
             provider = self.providers.get(ch.channel_type)
@@ -459,7 +458,6 @@ class NotificationService:
                 next_retry = None
                 delivered_at = datetime.now(tz=UTC)
             else:
-                fail_count += 1
                 status_val = DeliveryStatus.RETRYING
                 backoff_seconds = 30 * (2 ** (attempt_count - 1))
                 next_retry = datetime.now(tz=UTC) + timedelta(seconds=backoff_seconds)

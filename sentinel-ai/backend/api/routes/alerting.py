@@ -7,8 +7,8 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 
 from alerting.models import (
-    AlertActionRequest,
     AlertAcknowledgementRecord,
+    AlertActionRequest,
     EscalationPolicyCreateRequest,
     EscalationPolicyRecord,
     EscalationPolicyUpdateRequest,
