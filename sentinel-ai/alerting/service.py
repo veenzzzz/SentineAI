@@ -627,6 +627,7 @@ class NotificationService:
                     investigation_url=ev.investigation_url,
                     channel_ids=step.channel_ids or None,
                     idempotency_key=f"esc:{policy.policy_id}:{ev.event_id}:step:{step.step_order}",
+                    respect_maintenance=False,
                 ),
             )
             return esc_ev.event_id
