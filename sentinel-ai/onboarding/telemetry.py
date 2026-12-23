@@ -497,7 +497,7 @@ class TelemetryAndDiscoveryStore:
 
         req_volume: int | None = (len(bucket.traces) + len(bucket.logs)) if (bucket.traces or bucket.logs) else None
         total_err_sources = len(bucket.logs) + len(bucket.traces)
-        error_count = sum(1 for l in bucket.logs if l.get("is_error")) + sum(1 for t in bucket.traces if t.get("status") == "error")
+        error_count = sum(1 for log in bucket.logs if log.get("is_error")) + sum(1 for t in bucket.traces if t.get("status") == "error")
         error_rate: float | None = round((error_count / total_err_sources) * 100.0, 2) if total_err_sources > 0 else None
         avg_lat: float | None = round(sum(lat_vals) / len(lat_vals), 2) if lat_vals else None
         cpu_pct: float | None = round(cpu_vals[0], 2) if cpu_vals else None

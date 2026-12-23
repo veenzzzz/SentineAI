@@ -130,7 +130,7 @@ def validate_webhook_url(
 
 def sign_webhook_payload(secret: str, timestamp: int, raw_body: bytes) -> str:
     """Return `t=<unix_ts>,v1=<hmac_sha256_hex>` signature header value."""
-    signed_content = f"{timestamp}.".encode("utf-8") + raw_body
+    signed_content = f"{timestamp}.".encode() + raw_body
     digest = hmac.new(secret.encode("utf-8"), signed_content, hashlib.sha256).hexdigest()
     return f"t={timestamp},v1={digest}"
 
