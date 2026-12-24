@@ -26,17 +26,27 @@ FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/app" \
     PATH="/app/.venv/bin:$PATH" \
     HOST=0.0.0.0 \
     PORT=8000
 
-RUN groupadd --system --gid 1001 sentinel \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 1001 sentinel \
     && useradd --system --uid 1001 --gid sentinel --home-dir /app sentinel
 
 WORKDIR /app
 
 COPY --from=builder --chown=sentinel:sentinel /app/.venv /app/.venv
 COPY --chown=sentinel:sentinel backend ./backend
+COPY --chown=sentinel:sentinel alerting ./alerting
+COPY --chown=sentinel:sentinel onboarding ./onboarding
+COPY --chown=sentinel:sentinel deployments ./deployments
+COPY --chown=sentinel:sentinel knowledge_base ./knowledge_base
+COPY --chown=sentinel:sentinel ml_engine ./ml_engine
+COPY --chown=sentinel:sentinel reports ./reports
 COPY --chown=sentinel:sentinel pyproject.toml ./
 
 USER sentinel
@@ -44,6 +54,6 @@ USER sentinel
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)" || exit 1
+    CMD python -c "import os, urllib.request; port = os.getenv('PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/api/v1/health', timeout=3)" || exit 1
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

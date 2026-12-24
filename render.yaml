@@ -1,0 +1,44 @@
+# Render Blueprint for SentinelAI (persistent Node.js workbench + separate Python FastAPI API)
+# Docs: https://render.com/docs/blueprint-spec
+# Note: Both services run independently by default; set CORS_ORIGINS on the Python API
+# to the deployed workbench URL if you integrate them directly.
+
+services:
+  - type: web
+    name: sentinelai-workbench
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: bun install --frozen-lockfile && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ALERT_SECRET_KEY
+        generateValue: true
+
+  - type: web
+    name: sentinelai-python-api
+    runtime: docker
+    plan: free
+    rootDir: sentinel-ai
+    dockerfilePath: Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SENTINEL_REQUIRE_AUTH
+        value: "true"
+      - key: AUTH_TOKEN_SECRET
+        generateValue: true
+      - key: ALERT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

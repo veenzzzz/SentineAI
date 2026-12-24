@@ -212,7 +212,7 @@ For Windows PowerShell instructions, see [`sentinel-ai/README.md`](sentinel-ai/R
   - `python-backend`: `uv run ruff check backend tests alerting onboarding` and `uv run pytest -v` on Python 3.12.
   - `web-workbench`: `npm run typecheck`, `npm run build`, and `node --check dist-server/server.mjs` on Node 22.
 - **Verification transparency**: Run the commands above (or view the GitHub Actions run status) before treating any suite as passing in your target environment. README descriptions reflect implemented code, not independent cloud test runs.
-- **Deployment status**: This repository is public source code with Docker and deployment docs — **no permanent public live demo URL is currently claimed**. Deploy via Docker Compose, Cloud Run, or another container host and add the live URL to the GitHub repository **About** section.
+- **Deployment status**: This repository is public source code with Docker Compose, a production Dockerfile (`sentinel-ai/Dockerfile`), and a Render Blueprint (`render.yaml` for a persistent Node.js workbench plus separate Python FastAPI service) — **no permanent public live demo URL is currently claimed**. Once deployed, add the live URL to the GitHub repository **About** section.
 
 ---
 
